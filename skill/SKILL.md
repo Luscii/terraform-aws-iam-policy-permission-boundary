@@ -6,7 +6,9 @@ description: Creates an AWS IAM policy that is used as a permissions boundary, t
 # Using the permissions boundary module
 
 A boundary **gives no permissions**. A role can only do what both its own policies and
-its boundary allow, and a deny in the boundary always wins.
+its boundary allow, and a deny in the boundary always wins. One exception: a resource's
+own policy, such as a bucket policy, that names the role's session (not the role) can
+still allow something that the boundary doesn't mention.
 
 The module makes one IAM policy, at the path `/boundaries/`. You attach it to roles
 yourself.
@@ -65,7 +67,7 @@ It needs Terraform 1.3 and version 4.9 of the AWS provider, or later.
 | Allow list | `allowed_actions = ["s3:*", "kms:Decrypt"]` | Roles that must stay within a few services, whatever policy they get. |
 
 Setting both fails at plan. Setting **neither** is accepted, but then the boundary allows
-nothing, so a role that has it can't do anything.
+nothing, so the role's own policies have no effect.
 
 ## Inputs
 
@@ -127,7 +129,9 @@ and in its own policy.
 7. **A `permit_…` input set to `true` without a reason next to it.** Each one opens a way
    to get around the boundary, or to change the organization. Ask why it's needed.
 8. **A new `name` or context for a boundary in use.** That makes a new policy with
-   another ARN. Every role, and every condition as in point 3, still has the old one.
+   another ARN. Whatever uses `module.boundary.policy_arn` in the same configuration
+   follows. Roles and conditions elsewhere, or with the ARN written out, still have the
+   old one.
 9. **The context comes from the OMRON label module.** This module takes CloudPosse's
    context. With the other one, the plan fails with "Unsupported attribute".
 10. **The boundary needs conditions, `NotAction` or limits per resource.** The module
