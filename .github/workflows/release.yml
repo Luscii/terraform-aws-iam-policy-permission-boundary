@@ -23,15 +23,21 @@ jobs:
 
   promote_release:
     needs: validate
-    # Not for the whole workflow: a newer release must not cancel the publishing
-    # of the one before it.
+    # Promotions queue rather than cancel: a cancelled one leaves the tags it
+    # should have moved behind. GitHub keeps only the newest *pending* one per
+    # group, so a third release published while one runs and one waits still
+    # replaces the waiting one. Re-run that one: it only moves what it should.
+    # Not for the whole workflow, because every version must be published.
     concurrency:
       group: ci-release
-      cancel-in-progress: true
+      cancel-in-progress: false
     uses: ./.github/workflows/promote-release.yml
+    permissions:
+      contents: write # to push the moving major/minor/latest tags
     with:
-      type: latest
-      ref: ${{ github.event.release.tag_name }}
+      tag: ${{ github.event.release.tag_name }}
+      # The commit the tag pointed at when the release was published.
+      sha: ${{ github.sha }}
 
   # A published version can never be changed or removed, so only validated code
   # gets there. Running this again is safe: the action stops when this is no

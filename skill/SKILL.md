@@ -36,6 +36,18 @@ module "boundary" {
   denied_actions = ["ec2:RunInstances"]
 }
 
+# Who may use the role. Here an ECS task, as an example.
+data "aws_iam_policy_document" "trust" {
+  statement {
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["ecs-tasks.amazonaws.com"]
+    }
+  }
+}
+
 resource "aws_iam_role" "service" {
   name                 = "${module.label.id}-service"
   assume_role_policy   = data.aws_iam_policy_document.trust.json
