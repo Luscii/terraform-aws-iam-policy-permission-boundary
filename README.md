@@ -47,6 +47,18 @@ The module fails fast at plan time on inputs that would defeat the boundary:
 
 ## Usage
 
+From 0.1.1 on, every release is published to our private Terraform registry:
+
+```hcl
+source  = "registry.connectstudios.com/luscii/iam-policy-permission-boundary/aws"
+version = "~> 0.1.1"
+```
+
+`terraform init` then needs a login to the registry:
+[on your own machine or in GitHub Actions](https://github.com/OmronHealthCare-OHI/terraform-credentials-registry#readme).
+A published version can't be changed or removed, so to correct one, release a new
+one. Without a login, use the module from GitHub, as in the examples here.
+
 ### Deny-list shape (workload PB)
 
 The standard shape for boundaries on workload roles: allow everything, cap via the built-in denies + any caller-supplied denies.
